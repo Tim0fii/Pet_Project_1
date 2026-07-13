@@ -1,0 +1,37 @@
+version: '3.9'
+services:
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - SECRET_KEY=${SECRET_KEY:-dev-secret-change-in-production}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-Admin1337!}
+      - DATABASE_URL=sqlite:////app/instance/database.db
+      - FLASK_DEBUG=false
+    volumes:
+      - db_data:/app/instance
+      - uploads:/app/static/Img
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  test:
+    build: .
+    command: pytest tests/ -v --tb=short
+    environment:
+      - SECRET_KEY=test-secret-key
+      - ADMIN_PASSWORD=AdminTest1!
+      - "DATABASE_URL=sqlite:///:memory:"
+    volumes:
+      - .:/app
+    profiles:
+      - test
+
+volumes:
+  db_data:
+  uploads:

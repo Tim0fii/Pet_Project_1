@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bruk Beton Service</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/style.css') }}">
+    <style>
+        .cart-badge { position:relative; display:inline-block; }
+        .cart-count { position:absolute; top:-8px; right:-8px; background:#c00; color:#fff;
+            border-radius:50%; width:18px; height:18px; font-size:11px; font-weight:900;
+            display:flex; align-items:center; justify-content:center; }
+        .btn-cart { background:#474a50; color:#fff; border:2px solid #000; padding:8px 14px;
+            cursor:pointer; font-weight:900; font-size:12px; width:100%; margin-top:8px;
+            transition:0.2s; font-family:inherit; }
+        .btn-cart:hover { background:#000; }
+        .btn-cart.added { background:#2a6; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <div class="logo-area">
+                <img src="{{ url_for('static', filename='Img/logo2.jpg') }}" alt="Logo" class="logo-img">
+            </div>
+            <div class="header-right">
+                <div class="header-contacts">
+                    <span>Orders: <b>+38 (067) 759-35-37</b></span>
+                    {% if current_user.is_authenticated %}
+                    <span style="border-left:2px solid #ccc; padding-left:12px;">
+                        👤 <b>{{ current_user.username }}</b>
+                        <span style="background:{% if current_user.is_admin() %}#c00{% else %}#2a6{% endif %};color:#fff;font-size:11px;padding:2px 7px;margin-left:5px;font-weight:900;">{{ current_user.role.upper() }}</span>
+                    </span>
+                    {% endif %}
+                </div>
+                <nav class="main-nav">
+                    <ul>
+                        <li class="active"><a href="/">PRODUCTS</a></li>
+                        <li><a href="/price">PRICE LIST</a></li>
+                        <li><a href="/info">CONTACTS</a></li>
+                        {% if current_user.is_authenticated %}
+                            {% if current_user.is_admin() %}
+                                <li><a href="/admin/">ADMIN</a></li>
+                            {% else %}
+                                <li><a href="/cart">🛒 CART</a></li>
+                                <li><a href="/orders">MY ORDERS</a></li>
+                                <li><a href="/dashboard">ACCOUNT</a></li>
+                            {% endif %}
+                            <li><a href="/logout" style="color:#c00;">LOGOUT</a></li>
+                        {% else %}
+                            <li><a href="/login">LOGIN</a></li>
+                            <li><a href="/register">REGISTER</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}<div class="flash-messages">{% for c,m in messages %}<div class="flash flash-{{c}}">{{m}}</div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+
+    <div id="toast" style="position:fixed;bottom:30px;right:30px;background:#2a6;color:#fff;padding:12px 22px;font-weight:900;font-size:13px;border:3px solid #000;box-shadow:4px 4px 0 #000;display:none;z-index:9999;"></div>
+
+    <div class="main-container">
+        <div class="layout-wrapper">
+            <aside class="sidebar">
+                <form action="/" method="get" class="filter-section">
+                    <h3>Sort</h3>
+                    <select name="sort" onchange="this.form.submit()">
+                        <option value="default">Default</option>
+                        <option value="asc" {% if sort_order=='asc' %}selected{% endif %}>Price: Low → High</option>
+                        <option value="desc" {% if sort_order=='desc' %}selected{% endif %}>Price: High → Low</option>
+                    </select>
+                    <h3>Color</h3>
+                    {% for color in all_colors %}<label><input type="checkbox" name="color" value="{{ color }}" {% if color in selected_colors %}checked{% endif %} onchange="this.form.submit()"> {{ color }}</label><br>{% endfor %}
+                    <h3>Chamfer</h3>
+                    {% for ch in all_chamfers %}<label><input type="checkbox" name="chamfer" value="{{ ch }}" {% if ch in selected_chamfers %}checked{% endif %} onchange="this.form.submit()"> {{ ch }}</label><br>{% endfor %}
+                    <br><a href="/" class="btn-reset-filters">Clear filters</a>
+                </form>
+            </aside>
+
+            <main class="content">
+                {% if tiles %}
+                <h2>Paving Tiles</h2>
+                <div class="grid">
+                    {% for tile in tiles %}
+                    <div class="card">
+                        <img src="{{ url_for('static', filename='Img/' + tile.image) }}" alt="{{ tile.name }}" onerror="this.src='/static/Img/placeholder.jpg'">
+                        <div class="card-info">
+                            <div class="card-content-wrapper">
+                                <div class="text-block">
+                                    <p class="tile-name"><b>{{ tile.name }}</b></p>
+                                    <p class="tile-price">{{ tile.price }} UAH/m²</p>
+                                    <p class="tile-details">{{ tile.chamfer }} | {{ tile.color }}</p>
+                                </div>
+                                {% if tile.size_image and tile.size_image != 'none.jpg' %}
+                                <div class="size-image-block"><img src="{{ url_for('static', filename='Img/' + tile.size_image) }}" class="size-img"></div>
+                                {% endif %}
+                            </div>
+                            {% if current_user.is_authenticated and not current_user.is_admin() %}
+                            <button class="btn-cart" onclick="addToCart({{ tile.id }}, '{{ tile.name }}', this)">+ Add to Cart</button>
+                            {% elif not current_user.is_authenticated %}
+                            <a href="/login" style="display:block;text-align:center;margin-top:8px;font-size:12px;font-weight:700;">Login to order</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if borders %}
+                <h2 style="margin-top:40px;">Curbs & Borders</h2>
+                <div class="grid">
+                    {% for b in borders %}
+                    <div class="card">
+                        <img src="{{ url_for('static', filename='Img/' + b.image) }}" alt="{{ b.name }}" onerror="this.src='/static/Img/placeholder.jpg'">
+                        <div class="card-info">
+                            <div class="card-content-wrapper">
+                                <div class="text-block">
+                                    <p class="tile-name"><b>{{ b.name }}</b></p>
+                                    <p class="tile-price">{{ b.price }} UAH/pc</p>
+                                    <p class="tile-details">{{ b.dimensions }} | {{ b.color }}</p>
+                                </div>
+                            </div>
+                            {% if current_user.is_authenticated and not current_user.is_admin() %}
+                            <button class="btn-cart" onclick="addToCart({{ b.id }}, '{{ b.name }}', this)">+ Add to Cart</button>
+                            {% elif not current_user.is_authenticated %}
+                            <a href="/login" style="display:block;text-align:center;margin-top:8px;font-size:12px;font-weight:700;">Login to order</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </main>
+        </div>
+    </div>
+
+    <script>
+    function showToast(msg, ok=true) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.style.background = ok ? '#2a6' : '#c00';
+        t.style.display = 'block';
+        setTimeout(() => t.style.display = 'none', 2500);
+    }
+    async function addToCart(productId, name, btn) {
+        try {
+            const res = await fetch('/api/v1/cart/items', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({product_id: productId, quantity: 1})
+            });
+            const data = await res.json();
+            if (res.ok) {
+                btn.textContent = '✓ Added';
+                btn.classList.add('added');
+                setTimeout(() => { btn.textContent = '+ Add to Cart'; btn.classList.remove('added'); }, 2000);
+                showToast(`"${name}" added to cart!`);
+            } else {
+                showToast(data.error || 'Error', false);
+            }
+        } catch(e) { showToast('Network error', false); }
+    }
+    </script>
+</body>
+</html>

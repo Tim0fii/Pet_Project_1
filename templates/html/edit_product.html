@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Product</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/style.css') }}">
+    <style>
+        body { background:#f4f4f4; padding:40px 20px; }
+        .box { max-width:700px; margin:0 auto; background:#fff; border:4px solid #000; padding:40px; box-shadow:10px 10px 0 #000; }
+        h2 { font-weight:900; text-transform:uppercase; border-bottom:3px solid #000; padding-bottom:10px; margin-bottom:25px; }
+        label { display:block; font-weight:700; font-size:12px; text-transform:uppercase; margin:14px 0 5px; }
+        input, select { width:100%; padding:11px; border:2px solid #000; font-family:inherit; font-size:14px; }
+        .btn-save { background:#000; color:#fff; padding:13px 32px; border:none; font-weight:900; text-transform:uppercase; cursor:pointer; margin-top:20px; font-family:inherit; }
+        .btn-cancel { margin-left:15px; color:#c00; font-weight:700; text-decoration:none; }
+        .flash { padding:10px; margin-bottom:12px; border:2px solid #c00; background:#fff0f0; color:#c00; font-weight:700; font-size:13px; }
+        .cur-img { display:flex; gap:15px; margin-top:8px; }
+        .cur-img img { width:70px; height:70px; object-fit:cover; border:2px solid #000; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Edit: {{ product.name }}</h2>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for _,msg in messages %}<div class="flash">⚠ {{msg}}</div>{% endfor %}
+        {% endwith %}
+        <form method="POST" enctype="multipart/form-data">
+            <label>Name *</label>
+            <input name="name" value="{{ product.name }}" required>
+            <label>Price (UAH) *</label>
+            <input name="price" type="number" step="0.01" value="{{ product.price }}" required>
+            <label>Category</label>
+            <select name="category">
+                <option value="tile" {% if product.category=='tile' %}selected{% endif %}>Tile</option>
+                <option value="border" {% if product.category=='border' %}selected{% endif %}>Border / Curb</option>
+            </select>
+            <label>Color</label>
+            <input name="color" value="{{ product.color or '' }}">
+            <label>Chamfer</label>
+            <input name="chamfer" value="{{ product.chamfer or '' }}">
+            <label>Dimensions</label>
+            <input name="dimensions" value="{{ product.dimensions or '' }}">
+            <label>Stock</label>
+            <input name="stock" type="number" value="{{ product.stock }}">
+            <label>Is Active</label>
+            <select name="is_active">
+                <option value="1" {% if product.is_active %}selected{% endif %}>Yes</option>
+                <option value="0" {% if not product.is_active %}selected{% endif %}>No</option>
+            </select>
+            <label>Current Images</label>
+            <div class="cur-img">
+                <div style="text-align:center;font-size:12px;color:#666;">
+                    <img src="{{ url_for('static', filename='Img/' + product.image) }}" onerror="this.src='/static/Img/placeholder.jpg'"><br>Main
+                </div>
+            </div>
+            <label>Replace Main Photo</label>
+            <input type="file" name="image_file" accept="image/*" style="padding:7px;">
+            <label>Replace Size Drawing</label>
+            <input type="file" name="size_file" accept="image/*" style="padding:7px;">
+            <div>
+                <button type="submit" class="btn-save">Save Changes</button>
+                <a href="/admin/" class="btn-cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

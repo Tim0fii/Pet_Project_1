@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacts - Bruk Beton Service</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/style.css') }}">
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <div class="logo-area">
+                <img src="{{ url_for('static', filename='Img/logo2.jpg') }}" alt="Logo" class="logo-img">
+            </div>
+            <div class="header-right">
+                <div class="header-contacts">
+                    <span>Orders: <b>+38 (067) 759-35-37</b></span>
+                    <span>Inquiries: <b>+38 (067) 507-60-03</b></span>
+                </div>
+                <nav class="main-nav">
+                    <ul>
+                        <li><a href="/">PRODUCTS</a></li>
+                        <li><a href="/price">PRICE LIST</a></li>
+                        <li class="active"><a href="/info">CONTACTS</a></li>
+                        {% if current_user.is_authenticated %}
+                            {% if current_user.is_admin() %}
+                            <li><a href="/admin">ADMIN</a></li>
+                            {% else %}
+                            <li><a href="/dashboard">MY ACCOUNT</a></li>
+                            {% endif %}
+                            <li><a href="/logout" style="color:#c00;">LOGOUT</a></li>
+                        {% else %}
+                            <li><a href="/login">LOGIN</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <main class="content">
+            <div class="info-layout">
+                <div class="contact-card">
+                    <h2 class="contact-title">Contact Us</h2>
+                    <div class="contact-content">
+                        <p class="company-name">Bruk Beton Service</p>
+                        <p class="address-text">Brovary, Krasovskogo (Moskalenka) st., 18</p>
+                        <div class="phone-list">
+                            <a href="tel:+380677593537" class="phone-item">
+                                <span>tel.</span> (067) 759-35-37
+                            </a>
+                            <a href="tel:+380675076003" class="phone-item">
+                                <span>tel.</span> (067) 507-60-03
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="map-container">
+                    <iframe
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2535.91899120613!2d30.80373077688289!3d50.53603417160862!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40d4d9696773344d%3A0x6339a19614489a8c!2z0LLRg9C70LjRhtGPINCh0LXRgNCz0ZbRjyDQnNC-0YHQutCw0LvQtdC90LrQsCwgMTgsINCR0YDQvtCy0LDRgNC4LCDQmtC40ZfQstGB0YzQutCwINC-0LHQuy4sIDA3NDAw!5e0!3m2!1suk!2sua!4v1711915000000!5m2!1suk!2sua"
+                        width="100%" height="450" class="google-map"
+                        style="border:0;" allowfullscreen="" loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

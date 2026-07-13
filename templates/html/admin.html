@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/style.css') }}">
+    <style>
+        body { background:#f4f4f4; font-family:'Roboto',sans-serif; padding:20px; }
+        .wrap { max-width:1200px; margin:0 auto; }
+        .section { background:#fff; border:4px solid #000; padding:25px; margin-bottom:30px; box-shadow:8px 8px 0 #000; }
+        h2 { font-weight:900; text-transform:uppercase; border-bottom:3px solid #000; padding-bottom:8px; margin-bottom:20px; display:inline-block; }
+        .tabs { display:flex; gap:0; margin-bottom:30px; border-bottom:4px solid #000; }
+        .tab { padding:10px 22px; background:#eee; border:2px solid #000; border-bottom:none; font-weight:900; cursor:pointer; text-transform:uppercase; font-size:13px; }
+        .tab.active { background:#000; color:#fff; }
+        .tab-content { display:none; }
+        .tab-content.active { display:block; }
+        table { width:100%; border-collapse:collapse; font-size:13px; }
+        th,td { border:2px solid #000; padding:10px; text-align:left; }
+        th { background:#eee; text-transform:uppercase; font-size:11px; }
+        .btn { padding:7px 16px; border:none; font-weight:900; cursor:pointer; font-family:inherit; font-size:12px; }
+        .btn-edit { background:#474a50; color:#fff; text-decoration:none; padding:6px 12px; font-weight:700; font-size:12px; }
+        .btn-del { background:#c00; color:#fff; }
+        .admin-input { width:100%; padding:10px; border:2px solid #000; font-family:inherit; }
+        .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:15px; }
+        .btn-add { background:#000; color:#fff; padding:13px 28px; border:none; font-weight:900; text-transform:uppercase; cursor:pointer; font-family:inherit; }
+        .flash { padding:10px 14px; margin-bottom:12px; border:2px solid; font-weight:700; font-size:13px; }
+        .flash-success { border-color:#2a6; background:#f0fff4; color:#2a6; }
+        .flash-danger  { border-color:#c00; background:#fff0f0; color:#c00; }
+        .status-badge { padding:2px 8px; font-weight:900; font-size:11px; border:1px solid #000; }
+        .nav-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="nav-top">
+        <a href="/" style="font-weight:900;color:#000;text-decoration:none;">← Back to Store</a>
+        <h1 style="font-weight:900;text-transform:uppercase;">Admin Panel</h1>
+        <a href="/logout" style="color:#c00;font-weight:900;border:2px solid #c00;padding:5px 15px;text-decoration:none;">LOGOUT</a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat,msg in messages %}<div class="flash flash-{{cat}}">{{msg}}</div>{% endfor %}
+    {% endwith %}
+
+    <div class="tabs">
+        <button class="tab active" onclick="showTab('products',this)">Products</button>
+        <button class="tab" onclick="showTab('orders',this)">Orders</button>
+        <button class="tab" onclick="showTab('users',this)">Users</button>
+        <button class="tab" onclick="showTab('api',this)">API</button>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="tab-content active" id="tab-products">
+        <div class="section">
+            <h2>Add Product</h2>
+            <form action="/admin/products/add" method="POST" enctype="multipart/form-data">
+                <div class="form-grid">
+                    <input name="name" placeholder="Product name *" class="admin-input" required>
+                    <input name="price" type="number" step="0.01" placeholder="Price (UAH) *" class="admin-input" required>
+                    <select name="category" class="admin-input">
+                        <option value="tile">Tile</option>
+                        <option value="border">Border / Curb</option>
+                    </select>
+                    <input name="color" placeholder="Color" class="admin-input">
+                    <input name="chamfer" placeholder="Chamfer type" class="admin-input">
+                    <input name="dimensions" placeholder="Dimensions" class="admin-input">
+                    <input name="stock" type="number" placeholder="Stock" value="100" class="admin-input">
+                </div>
+                <div style="display:flex;gap:20px;background:#f9f9f9;padding:12px;border:2px dashed #000;margin-bottom:12px;">
+                    <div><label style="font-weight:700;">Main photo:</label><br><input type="file" name="image_file" accept="image/*"></div>
+                    <div><label style="font-weight:700;">Size drawing:</label><br><input type="file" name="size_file" accept="image/*"></div>
+                </div>
+                <button type="submit" class="btn-add">+ Add Product</button>
+            </form>
+        </div>
+
+        <div class="section">
+            <h2>All Products ({{ products|length }})</h2>
+            <table>
+                <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Color</th><th>Stock</th><th>Active</th><th>Actions</th></tr></thead>
+                <tbody>
+                {% for p in products %}
+                <tr {% if not p.is_active %}style="opacity:0.4;"{% endif %}>
+                    <td>{{ p.id }}</td><td><b>{{ p.name }}</b></td>
+                    <td>{{ p.category }}</td>
+                    <td>{{ p.price }} UAH</td>
+                    <td>{{ p.color }}</td>
+                    <td>{{ p.stock }}</td>
+                    <td>{{ '✓' if p.is_active else '✗' }}</td>
+                    <td>
+                        <a href="/admin/products/{{ p.id }}/edit" class="btn-edit">Edit</a>
+                        <form action="/admin/products/{{ p.id }}/delete" method="POST" style="display:inline;" onsubmit="return confirm('Delete?')">
+                            <button type="submit" class="btn btn-del">Del</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="tab-content" id="tab-orders">
+        <div class="section">
+            <h2>All Orders ({{ orders|length }})</h2>
+            <table>
+                <thead><tr><th>ID</th><th>User</th><th>Total</th><th>Status</th><th>Payment</th><th>Date</th><th>Update Status</th></tr></thead>
+                <tbody>
+                {% for o in orders %}
+                <tr>
+                    <td>#{{ o.id }}</td>
+                    <td>{{ o.user.username }}</td>
+                    <td><b>{{ o.total }} UAH</b></td>
+                    <td><span class="status-badge">{{ o.status }}</span></td>
+                    <td>{% if o.payment %}{{ o.payment.status }} ({{ o.payment.method }}){% else %}—{% endif %}</td>
+                    <td>{{ o.created_at.strftime('%d.%m.%Y') }}</td>
+                    <td>
+                        <form action="/admin/orders/{{ o.id }}/status" method="POST" style="display:flex;gap:5px;">
+                            <select name="status" style="padding:5px;border:2px solid #000;font-family:inherit;font-size:12px;">
+                                {% for s in ['pending','paid','shipped','delivered','cancelled'] %}
+                                <option value="{{ s }}" {% if s==o.status %}selected{% endif %}>{{ s }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-add" style="padding:5px 10px;">✓</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="tab-content" id="tab-users">
+        <div class="section">
+            <h2>Users ({{ users|length }})</h2>
+            <table>
+                <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th></tr></thead>
+                <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.id }}</td>
+                    <td><b>{{ u.username }}</b>{% if u.id==current_user.id %} <span style="font-size:11px;color:#888;">(you)</span>{% endif %}</td>
+                    <td>{{ u.email }}</td>
+                    <td><span style="background:{% if u.role=='admin' %}#c00{% else %}#2a6{% endif %};color:#fff;padding:2px 8px;font-weight:900;font-size:11px;">{{ u.role.upper() }}</span></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- API -->
+    <div class="tab-content" id="tab-api">
+        <div class="section">
+            <h2>REST API v1</h2>
+            <table>
+                <thead><tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr></thead>
+                <tbody>
+                    <tr><td>GET</td><td><code>/health</code></td><td>Public</td><td>Health check</td></tr>
+                    <tr><td>GET</td><td><code>/ready</code></td><td>Public</td><td>Readiness + DB check</td></tr>
+                    <tr><td>GET</td><td><code>/api/v1/products</code></td><td>Public</td><td>List products</td></tr>
+                    <tr><td>POST</td><td><code>/api/v1/products</code></td><td>Admin</td><td>Create product</td></tr>
+                    <tr><td>PUT</td><td><code>/api/v1/products/&lt;id&gt;</code></td><td>Admin</td><td>Update product</td></tr>
+                    <tr><td>DELETE</td><td><code>/api/v1/products/&lt;id&gt;</code></td><td>Admin</td><td>Soft-delete product</td></tr>
+                    <tr><td>GET</td><td><code>/api/v1/users</code></td><td>Admin</td><td>List users</td></tr>
+                    <tr><td>GET</td><td><code>/api/v1/users/me</code></td><td>User</td><td>Own profile</td></tr>
+                    <tr><td>GET</td><td><code>/api/v1/cart</code></td><td>User</td><td>Get cart</td></tr>
+                    <tr><td>POST</td><td><code>/api/v1/cart/items</code></td><td>User</td><td>Add item</td></tr>
+                    <tr><td>PUT</td><td><code>/api/v1/cart/items/&lt;id&gt;</code></td><td>User</td><td>Update qty</td></tr>
+                    <tr><td>DELETE</td><td><code>/api/v1/cart/items/&lt;id&gt;</code></td><td>User</td><td>Remove item</td></tr>
+                    <tr><td>GET</td><td><code>/api/v1/orders</code></td><td>User/Admin</td><td>List orders</td></tr>
+                    <tr><td>POST</td><td><code>/api/v1/orders</code></td><td>User</td><td>Checkout (cart → order)</td></tr>
+                    <tr><td>POST</td><td><code>/api/v1/orders/&lt;id&gt;/pay</code></td><td>User</td><td>Simulate payment</td></tr>
+                    <tr><td>PATCH</td><td><code>/api/v1/orders/&lt;id&gt;/status</code></td><td>Admin</td><td>Update order status</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+function showTab(name, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-'+name).classList.add('active');
+    btn.classList.add('active');
+}
+</script>
+</body>
+</html>

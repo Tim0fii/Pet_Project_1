@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price List - Bruk Beton Service</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='CSS/style.css') }}">
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <div class="logo-area">
+                <img src="{{ url_for('static', filename='Img/logo2.jpg') }}" alt="Logo" class="logo-img" style="border:none;">
+            </div>
+            <div class="header-right">
+                <div class="header-contacts">
+                    <span>Orders: <b>+38 (067) 759-35-37</b></span>
+                    <span>Inquiries: <b>+38 (067) 507-60-03</b></span>
+                </div>
+                <nav class="main-nav">
+                    <ul>
+                        <li><a href="/">PRODUCTS</a></li>
+                        <li class="active"><a href="/price">PRICE LIST</a></li>
+                        <li><a href="/info">CONTACTS</a></li>
+                        {% if current_user.is_authenticated %}
+                            {% if current_user.is_admin() %}
+                            <li><a href="/admin">ADMIN</a></li>
+                            {% else %}
+                            <li><a href="/dashboard">MY ACCOUNT</a></li>
+                            {% endif %}
+                            <li><a href="/logout" style="color:#c00;">LOGOUT</a></li>
+                        {% else %}
+                            <li><a href="/login">LOGIN</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div class="layout-wrapper">
+            <main class="content" style="padding: 40px;">
+                <h1 class="page-title">Product Price List</h1>
+
+                <div class="table-wrapper">
+                    <table class="excel-table">
+                        <thead>
+                            <tr>
+                                <th>Product Name</th>
+                                <th>Parameters / Size</th>
+                                <th>Color</th>
+                                <th style="text-align: right;">Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="table-category">
+                                <td colspan="4">Paving Tiles (UAH/m²)</td>
+                            </tr>
+                            {% for tile in tiles %}
+                            <tr>
+                                <td><b>{{ tile.name }}</b></td>
+                                <td>{{ tile.chamfer }}</td>
+                                <td>{{ tile.color }}</td>
+                                <td class="price-cell">{{ tile.price }}</td>
+                            </tr>
+                            {% endfor %}
+                            {% if not tiles %}
+                            <tr><td colspan="4" style="color:#999; text-align:center; padding:20px;">No tiles available</td></tr>
+                            {% endif %}
+
+                            <tr class="table-category">
+                                <td colspan="4">Curbs & Borders (UAH/pc)</td>
+                            </tr>
+                            {% for border in borders %}
+                            <tr>
+                                <td><b>{{ border.product_type }}</b></td>
+                                <td>{{ border.dimensions }}</td>
+                                <td>{{ border.color }}</td>
+                                <td class="price-cell">{{ border.price }}</td>
+                            </tr>
+                            {% endfor %}
+                            {% if not borders %}
+                            <tr><td colspan="4" style="color:#999; text-align:center; padding:20px;">No borders available</td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <p style="margin-top: 20px; font-weight: 700; font-size: 14px;">
+                    * Prices are current as of 2026. Please call to confirm availability.
+                </p>
+            </main>
+        </div>
+    </div>
+</body>
+</html>
